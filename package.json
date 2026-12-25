@@ -1,0 +1,13 @@
+{
+  "name": "skyalarm-receiver",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

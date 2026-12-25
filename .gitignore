@@ -8,3 +8,7 @@ __pycache__/
 node_modules/
 dist/
 receiver.local.json
+*.pcap
+*.pcapng
+aircraft.json
+traffic.json

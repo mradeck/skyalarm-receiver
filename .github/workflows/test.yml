@@ -19,3 +19,35 @@ jobs:
       - run: python -m unittest discover -s tests -v
       - run: node --test tests/*.test.mjs
       - run: node --check web/app.js
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends libncurses-dev zlib1g-dev libzstd-dev librtlsdr-dev libusb-1.0-0-dev shellcheck
+          npm ci --ignore-scripts
+      - name: Build readsb with RTL-SDR support and verify JSON from local test frames
+        run: |
+          git init "$RUNNER_TEMP/readsb"
+          git -C "$RUNNER_TEMP/readsb" fetch -q --depth=1 https://github.com/wiedehopf/readsb.git e970d08b560a0d87dd515571865d07a401907f86
+          git -C "$RUNNER_TEMP/readsb" checkout -q FETCH_HEAD
+          make -s -C "$RUNNER_TEMP/readsb" -j2 RTLSDR=yes readsb
+          READSB_BIN="$RUNNER_TEMP/readsb/readsb" python -m unittest discover -s tests -p test_readsb.py -v
+      - name: Exercise local and hybrid mode with external browser requests blocked
+        run: |
+          git init "$RUNNER_TEMP/app"
+          git -C "$RUNNER_TEMP/app" fetch -q --depth=1 https://github.com/mradeck/skyalarm.git 926e72fd0faba71dadf6c65657e7cbaa5ae199cc
+          git -C "$RUNNER_TEMP/app" checkout -q FETCH_HEAD
+          python deploy/build_app.py "$RUNNER_TEMP/app"
+          node tests/browser.mjs

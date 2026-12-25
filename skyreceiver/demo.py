@@ -32,7 +32,7 @@ def tick(store):
         raise ValueError("Dedicated demo store required")
     now = store.clock()
     angle = now / 60
-    payload = pack(48.138 + 0.002 * math.sin(angle), 11.579 + 0.003 * math.cos(angle))
+    payload = pack(48.138 + 0.003 * math.sin(angle), 11.583 + 0.002 * math.cos(angle))
     for name, f in [("rid24", 2437), ("rid5", 5745)]:
         mac, freq, result = decode.wifi(beacon(f, payload))
         store.status(name, "ok", tunedMHz=f)
@@ -45,8 +45,8 @@ def tick(store):
             "aircraft": [
                 {
                     "hex": "abc123",
-                    "lat": 48.15 + 0.03 * math.sin(angle * 2),
-                    "lon": 11.59 + 0.04 * math.cos(angle * 2),
+                    "lat": 48.137 + 0.011 * math.sin(angle * 2),
+                    "lon": 11.575 + 0.016 * math.cos(angle * 2),
                     "alt_baro": 2950,
                     "seen_pos": 0.2,
                     "gs": 95,
