@@ -77,7 +77,7 @@ def allowed(phy_info):
     return {
         int(f)
         for f, flags in re.findall(r"\*\s+(\d+) MHz \[\d+\]([^\n]*)", phy_info)
-        if not re.search("disabled|radar|DFS|no 20MHz", flags, re.I)
+        if not re.search(r"disabled|radar|DFS|no 20\s*MHz", flags, re.I)
     }
 
 

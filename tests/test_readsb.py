@@ -30,6 +30,8 @@ class ReadsbTest(unittest.TestCase):
                 [
                     os.environ["READSB_BIN"],
                     "--quiet",
+                    # Alternating the same two historic frames cannot establish
+                    # a reliable track. Never use this setting for the live service.
                     "--json-reliable=-1",
                     "--net",
                     "--net-bind-address=127.0.0.1",
