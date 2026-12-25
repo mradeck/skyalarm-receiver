@@ -20,7 +20,11 @@ jobs:
       - run: node --test tests/*.test.mjs
       - run: node --check web/app.js
   integration:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -44,19 +48,23 @@ jobs:
           git -C "$RUNNER_TEMP/readsb" checkout -q FETCH_HEAD
           make -s -C "$RUNNER_TEMP/readsb" -j2 RTLSDR=yes readsb
           READSB_BIN="$RUNNER_TEMP/readsb/readsb" python -m unittest discover -s tests -p test_readsb.py -v
-      - name: Exercise local and hybrid mode with external browser requests blocked
+      - name: Build local SkyAlarm from the pinned checkout
         run: |
           git init "$RUNNER_TEMP/app"
           git -C "$RUNNER_TEMP/app" fetch -q --depth=1 https://github.com/mradeck/skyalarm.git 926e72fd0faba71dadf6c65657e7cbaa5ae199cc
           git -C "$RUNNER_TEMP/app" checkout -q FETCH_HEAD
           python deploy/build_app.py "$RUNNER_TEMP/app"
-          node tests/browser.mjs
+      - name: Test local and hybrid modes in Chrome with external requests blocked
+        if: runner.arch == 'X64'
+        run: node tests/browser.mjs
       - name: Validate Pi service units and boot a radio-free snapshot on the disposable Linux runner
         run: |
           shellcheck deploy/*.sh
           sudo apt-get install -y --no-install-recommends python3-venv
           sudo install -m755 "$RUNNER_TEMP/readsb/readsb" /usr/local/bin/readsb
           sudo deploy/install.sh
+          /opt/skyalarm-receiver/venv/bin/python -c 'from bleak import BleakScanner'
+          python -m unittest discover -s tests -p test_field.py
           sudo systemd-analyze verify skyalarm-web.service skyalarm-collector.service skyalarm-monitor@rid5.service skyalarm-readsb.service
           echo '{"readsb":"/run/skytest.json"}' | sudo tee /etc/skyalarm-receiver/receiver.json
           python -c 'import json,time; print(json.dumps({"now":time.time(),"aircraft":[]}))' | sudo tee /run/skytest.json
