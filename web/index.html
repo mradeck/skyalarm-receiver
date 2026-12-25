@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SkyAlarm Receiver</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/receiver.js"></script><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap"><b><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><path d="M16 16L27 5"/></svg>SkyAlarm <span>Receiver</span></b><small id="state" role="status">Verbinde …</small></div></header>
+<main class="wrap">
+  <div class="title"><h1>Empfangsstation</h1><time id="clock"></time></div>
+  <section id="radios" aria-label="Empfänger"></section>
+  <div id="view">
+    <section class="plot">
+      <div class="top"><h2>Umgebung</h2><span id="scale"></span></div>
+      <canvas aria-label="Positionen relativ zum gewählten Standort"></canvas>
+      <form><label>Breite<input required name="lat" type="number" step="any" min="-90" max="90" placeholder="48.137"></label>
+      <label>Länge<input required name="lon" type="number" step="any" min="-180" max="180" placeholder="11.575"></label><button>Standort setzen</button></form>
+    </section>
+    <section class="list">
+      <div class="top"><h2>Flugverkehr</h2><span id="count"></span></div>
+      <div id="traffic"></div>
+    </section>
+  </div>
+  <footer><span>Experimentell · Empfangslücken möglich · Keine Kollisionswarnung</span>
+  <nav><a href="/api/v1/health">Status-API</a> <a href="/api/v1/traffic">Flugdaten</a></nav></footer>
+</main></body></html>

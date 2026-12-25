@@ -1,0 +1,8 @@
+{
+  "wifi": [
+    {"interface":"rid24","frequencies_mhz":[2437]},
+    {"interface":"rid5","frequencies_mhz":[5745]}
+  ],
+  "ble_adapter": "hci0",
+  "readsb": "/run/readsb/aircraft.json"
+}
