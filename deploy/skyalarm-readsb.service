@@ -1,0 +1,19 @@
+[Unit]
+Description=Optional dedicated SkyAlarm RTL-SDR decoder
+
+[Service]
+User=skyadsb
+Group=skytraffic
+SupplementaryGroups=plugdev
+RuntimeDirectory=skyalarm-readsb
+RuntimeDirectoryMode=0750
+ExecStart=/usr/local/bin/readsb --quiet --device-type rtlsdr --gain auto --write-json=/run/skyalarm-readsb --write-json-every=1
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

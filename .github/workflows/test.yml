@@ -51,3 +51,15 @@ jobs:
           git -C "$RUNNER_TEMP/app" checkout -q FETCH_HEAD
           python deploy/build_app.py "$RUNNER_TEMP/app"
           node tests/browser.mjs
+      - name: Validate Pi service units and boot a radio-free snapshot on the disposable Linux runner
+        run: |
+          shellcheck deploy/*.sh
+          sudo apt-get install -y --no-install-recommends python3-venv
+          sudo install -m755 "$RUNNER_TEMP/readsb/readsb" /usr/local/bin/readsb
+          sudo deploy/install.sh
+          sudo systemd-analyze verify skyalarm-web.service skyalarm-collector.service skyalarm-monitor@rid5.service skyalarm-readsb.service
+          echo '{"readsb":"/run/skytest.json"}' | sudo tee /etc/skyalarm-receiver/receiver.json
+          python -c 'import json,time; print(json.dumps({"now":time.time(),"aircraft":[]}))' | sudo tee /run/skytest.json
+          sudo systemctl start skyalarm-web.service
+          curl -fsS --retry 5 --retry-all-errors --retry-delay 1 http://127.0.0.1:8754/api/v1/health | python -c 'import json,sys; assert json.load(sys.stdin)["radios"]["adsb"]["state"]=="ok"'
+          curl -fsS http://127.0.0.1:8754/skyalarm.html -o /dev/null

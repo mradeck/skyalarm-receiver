@@ -1,0 +1,22 @@
+[Unit]
+Description=SkyAlarm local dashboard
+After=skyalarm-collector.service
+Wants=skyalarm-collector.service
+
+[Service]
+User=skyweb
+Group=skytraffic
+WorkingDirectory=/opt/skyalarm-receiver
+ExecStart=/usr/bin/python3 -B -m skyreceiver --snapshot /run/skyalarm-receiver/traffic.json
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

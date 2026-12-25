@@ -1,0 +1,14 @@
+[Unit]
+Description=Dedicated SkyAlarm monitor radio %i
+BindsTo=sys-subsystem-net-devices-%i.device
+After=sys-subsystem-net-devices-%i.device
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/opt/skyalarm-receiver/monitor.sh start %i
+ExecStop=/opt/skyalarm-receiver/monitor.sh stop %i
+CapabilityBoundingSet=CAP_NET_ADMIN
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
